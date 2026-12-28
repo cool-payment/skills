@@ -22,6 +22,7 @@ Cara lain:
 | --- | --- |
 | Plugin Claude Code (skill dan sambungan ke akun sandbox sekaligus) | `/plugin marketplace add cool-payment/skills`, lalu `/plugin install coolpay@coolpay` |
 | Untuk semua proyek di komputer ini | `npx skills add cool-payment/skills -g` |
+| Lewat alamat situs | `npx skills add coolpay.id`. Yang dipasang arsip rilis dari repo ini, dan installer menolaknya kalau isinya berbeda dari yang dicatat situs |
 | Tanpa Node.js | Salin folder `skills/coolpay` dari repo ini ke folder skill aplikasi Anda, misalnya `.claude/skills/` atau `.agents/skills/` |
 
 ## Pakai

@@ -1,0 +1,7 @@
+---
+description: CoolPay payments. Use when adding, debugging, or reviewing a CoolPay integration (QRIS, virtual account, popup checkout, payment link, callback).
+alwaysApply: false
+---
+
+Read and follow `.agents/skills/coolpay/SKILL.md` before writing or reviewing CoolPay code. The official docs for AI
+assistants are at https://coolpay.id/llms.txt.

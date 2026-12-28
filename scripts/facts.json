@@ -1,0 +1,485 @@
+[
+  {
+    "claim": "Reply to a callback quickly",
+    "page": "callback.md",
+    "text": "Balas dalam 10 detik",
+    "used_in": [
+      "references/callbacks.md"
+    ]
+  },
+  {
+    "claim": "How the signature is computed and compared",
+    "page": "callback.md",
+    "text": "Hitung HMAC SHA-256 dari raw body dengan callback secret, lalu bandingkan `sha256=<hasil>` dengan header `X-CoolPay-Signature`",
+    "used_in": [
+      "SKILL.md",
+      "references/callbacks.md"
+    ]
+  },
+  {
+    "claim": "Match merchant_ref and amount, and the session for a popup",
+    "page": "callback.md",
+    "text": "Cek `merchant_ref` dan `amount`. Untuk popup, cek juga `checkout_session_id`.",
+    "used_in": [
+      "SKILL.md",
+      "references/callbacks.md"
+    ]
+  },
+  {
+    "claim": "Process once per reference and status",
+    "page": "callback.md",
+    "text": "Proses sekali per `reference` dan `status`",
+    "used_in": [
+      "SKILL.md",
+      "references/callbacks.md"
+    ]
+  },
+  {
+    "claim": "Retries run for roughly an hour, then the merchant resends from the Dashboard",
+    "page": "callback.md",
+    "text": "CoolPay mencoba ulang hingga 20 kali, selama sekitar 30 sampai 60 menit.",
+    "used_in": [
+      "references/callbacks.md"
+    ]
+  },
+  {
+    "claim": "Where callbacks are resent",
+    "page": "callback.md",
+    "text": "kirim ulang dari Dashboard › Transaksi › Callback",
+    "used_in": [
+      "references/callbacks.md",
+      "references/testing-sandbox.md",
+      "references/troubleshooting.md"
+    ]
+  },
+  {
+    "claim": "A paid order ignores later failed or expired events",
+    "page": "callback.md",
+    "text": "Kalau tagihan sudah lunas, abaikan `payment.expired` atau `payment.failed` yang menyusul dan tetap balas `2xx`.",
+    "used_in": [
+      "SKILL.md",
+      "references/callbacks.md"
+    ]
+  },
+  {
+    "claim": "One order can be paid twice",
+    "page": "callback.md",
+    "text": "Satu pesanan bisa dibayar dua kali dengan `reference` berbeda.",
+    "used_in": [
+      "references/callbacks.md",
+      "references/direct-api.md"
+    ]
+  },
+  {
+    "claim": "CoolPay does not follow redirects",
+    "page": "callback.md",
+    "text": "CoolPay tidak mengikuti redirect",
+    "used_in": [
+      "references/callbacks.md",
+      "references/troubleshooting.md",
+      "references/go-live.md"
+    ]
+  },
+  {
+    "claim": "Sandbox and live share the callback URL and differ in secret",
+    "page": "callback.md",
+    "text": "Sandbox dan live memakai URL yang sama, tetapi secret-nya berbeda.",
+    "used_in": [
+      "references/callbacks.md",
+      "references/go-live.md"
+    ]
+  },
+  {
+    "claim": "The test button on the callback page",
+    "page": "callback.md",
+    "text": "Uji lewat Kirim tes di halaman yang sama, dalam mode Sandbox.",
+    "used_in": [
+      "references/testing-sandbox.md"
+    ]
+  },
+  {
+    "claim": "Per bill callback_url, and where it is not available",
+    "page": "callback.md",
+    "text": "Kirim `callback_url` HTTPS saat membuat sesi atau tagihan.",
+    "used_in": [
+      "references/choose-integration.md"
+    ]
+  },
+  {
+    "claim": "withdrawal.completed is live only",
+    "page": "callback.md",
+    "text": "Khusus mode live.",
+    "used_in": [
+      "SKILL.md",
+      "references/callbacks.md",
+      "references/go-live.md"
+    ]
+  },
+  {
+    "claim": "Where the sandbox key is and its env var",
+    "page": "quickstart.md",
+    "text": "Buka Dashboard › Integrasi › Sandbox, lalu salin kunci berawalan `cp_test_sk_`. Simpan di env var server `COOLPAY_SECRET_KEY`.",
+    "used_in": [
+      "SKILL.md"
+    ]
+  },
+  {
+    "claim": "Where the callback URL is set and the secret's env var",
+    "page": "quickstart.md",
+    "text": "Buka Dashboard › Integrasi › Callback dan isi URL HTTPS server Anda. Simpan callback secret (`cp_test_whsec_`) di `COOLPAY_CALLBACK_SECRET`.",
+    "used_in": [
+      "SKILL.md",
+      "references/testing-sandbox.md"
+    ]
+  },
+  {
+    "claim": "IP allow list location",
+    "page": "quickstart.md",
+    "text": "Batasi IP server di Dashboard › Pengaturan › Keamanan › Akses API.",
+    "used_in": [
+      "SKILL.md",
+      "references/troubleshooting.md",
+      "references/go-live.md"
+    ]
+  },
+  {
+    "claim": "Creating the key again ends the old key and the old callback secret",
+    "page": "quickstart.md",
+    "text": "API key dan callback secret lama langsung berhenti berlaku",
+    "used_in": [
+      "references/troubleshooting.md",
+      "references/go-live.md"
+    ]
+  },
+  {
+    "claim": "An idempotency key keeps its result for a day",
+    "page": "quickstart.md",
+    "text": "Berlaku 24 jam.",
+    "used_in": [
+      "references/popup-checkout.md",
+      "references/direct-api.md",
+      "references/troubleshooting.md"
+    ]
+  },
+  {
+    "claim": "After a 500 on create, look for the bill before retrying",
+    "page": "quickstart.md",
+    "text": "kalau jawabannya `500` atau koneksi putus, cari dulu tagihannya sebelum mengulang",
+    "used_in": [
+      "references/direct-api.md",
+      "references/troubleshooting.md"
+    ]
+  },
+  {
+    "claim": "How to simulate a payment",
+    "page": "quickstart.md",
+    "text": "Buka Dashboard › Integrasi › Transaksi uji, tempel nomor VA atau isi QR tagihan tadi di kolom Kode pembayaran, tekan Cari, lalu tekan Bayar.",
+    "used_in": [
+      "SKILL.md",
+      "references/testing-sandbox.md"
+    ]
+  },
+  {
+    "claim": "How to simulate a failed or expired bill",
+    "page": "quickstart.md",
+    "text": "pilih Ubah status pada transaksi yang masih Menunggu, lalu pilih Gagal atau Kedaluwarsa",
+    "used_in": [
+      "references/testing-sandbox.md"
+    ]
+  },
+  {
+    "claim": "An expired bill can still become paid",
+    "page": "quickstart.md",
+    "text": "Tagihan `EXPIRED` masih bisa menjadi `PAID` kalau pembayarannya terlambat masuk.",
+    "used_in": [
+      "references/callbacks.md",
+      "references/direct-api.md",
+      "references/go-live.md"
+    ]
+  },
+  {
+    "claim": "Refunds are returned by the merchant",
+    "page": "quickstart.md",
+    "text": "Untuk refund, kembalikan dana langsung ke pelanggan.",
+    "used_in": [
+      "references/go-live.md"
+    ]
+  },
+  {
+    "claim": "What to show for a VA and for QRIS",
+    "page": "quickstart.md",
+    "text": "QRIS: ubah isi `qr_string` menjadi gambar QR.",
+    "used_in": [
+      "references/direct-api.md"
+    ]
+  },
+  {
+    "claim": "The popup amount rule",
+    "page": "popup.md",
+    "text": "`amount` = total barang + `shipping_fee` + `tax` − `discount`. Kalau berbeda, request ditolak.",
+    "used_in": [
+      "references/popup-checkout.md",
+      "references/troubleshooting.md"
+    ]
+  },
+  {
+    "claim": "Popup events are not proof",
+    "page": "popup.md",
+    "text": "Tandai pesanan lunas setelah [callback]",
+    "used_in": [
+      "SKILL.md",
+      "references/popup-checkout.md"
+    ]
+  },
+  {
+    "claim": "What the popup does not support yet",
+    "page": "popup.md",
+    "text": "Belum tersedia:",
+    "used_in": [
+      "references/popup-checkout.md"
+    ]
+  },
+  {
+    "claim": "The pay page without a popup",
+    "page": "popup.md",
+    "text": "Arahkan pelanggan ke `checkout_url` dari response sesi.",
+    "used_in": [
+      "references/popup-checkout.md",
+      "references/choose-integration.md"
+    ]
+  },
+  {
+    "claim": "The return address status is a hint only",
+    "page": "popup.md",
+    "text": "`status` di alamat kembali hanya petunjuk tampilan, bukan bukti pembayaran.",
+    "used_in": [
+      "references/popup-checkout.md"
+    ]
+  },
+  {
+    "claim": "Do not log or share checkout_url",
+    "page": "popup.md",
+    "text": "Jangan catat atau bagikan `checkout_url` ke pihak lain.",
+    "used_in": [
+      "references/popup-checkout.md"
+    ]
+  },
+  {
+    "claim": "Open VA: what not to send",
+    "page": "open-payment.md",
+    "text": "Jangan kirim `amount`, `description`, dan `callback_url`.",
+    "used_in": [
+      "references/direct-api.md"
+    ]
+  },
+  {
+    "claim": "Open VA: each payment has its own reference and a parent_reference",
+    "page": "open-payment.md",
+    "text": "`parent_reference` menunjuk ke nomor VA.",
+    "used_in": [
+      "references/direct-api.md",
+      "references/callbacks.md"
+    ]
+  },
+  {
+    "claim": "Open VA: which methods support it",
+    "page": "open-payment.md",
+    "text": "Hanya VA yang `payment_types`-nya memuat `open`",
+    "used_in": [
+      "references/direct-api.md"
+    ]
+  },
+  {
+    "claim": "Open VA: payments can arrive after closing",
+    "page": "open-payment.md",
+    "text": "Setelah nomor VA live ditutup, bank masih bisa menerima transfer sampai batas waktunya.",
+    "used_in": [
+      "references/direct-api.md"
+    ]
+  },
+  {
+    "claim": "Errors: branch on errorCode, not on message",
+    "page": "error-codes.md",
+    "text": "jangan dipakai di logika aplikasi atau ditampilkan ke pelanggan",
+    "used_in": [
+      "SKILL.md"
+    ]
+  },
+  {
+    "claim": "403 live_mode_unavailable",
+    "page": "error-codes.md",
+    "text": "Mode live belum dibuka, atau akun tidak aktif.",
+    "used_in": [
+      "references/troubleshooting.md",
+      "references/go-live.md"
+    ]
+  },
+  {
+    "claim": "403 forbidden",
+    "page": "error-codes.md",
+    "text": "IP tidak diizinkan, atau akun ditangguhkan atau ditolak.",
+    "used_in": [
+      "references/troubleshooting.md"
+    ]
+  },
+  {
+    "claim": "A reused idempotency key with another body is a 422",
+    "page": "error-codes.md",
+    "text": "`Idempotency-Key` sudah dipakai untuk isi request lain.",
+    "used_in": [
+      "references/direct-api.md",
+      "references/troubleshooting.md"
+    ]
+  },
+  {
+    "claim": "pjp_unavailable stores nothing and is retried with the same key",
+    "page": "error-codes.md",
+    "text": "Coba lagi dengan `Idempotency-Key` yang sama.",
+    "used_in": [
+      "references/direct-api.md"
+    ]
+  },
+  {
+    "claim": "409 conflict waits for Retry-After",
+    "page": "error-codes.md",
+    "text": "Tunggu sesuai `Retry-After`.",
+    "used_in": [
+      "references/direct-api.md"
+    ]
+  },
+  {
+    "claim": "A Dashboard link cannot be read through the API",
+    "page": "error-codes.md",
+    "text": "Link yang dibuat di Dashboard juga tidak bisa dicek lewat API.",
+    "used_in": [
+      "references/direct-api.md"
+    ]
+  },
+  {
+    "claim": "Popup onError codes",
+    "page": "error-codes.md",
+    "text": "`checkout_session_closed`",
+    "used_in": [
+      "references/troubleshooting.md"
+    ]
+  },
+  {
+    "claim": "A failed MCP tool call still answers HTTP 200",
+    "page": "error-codes.md",
+    "text": "Status HTTP-nya tetap 200, jadi cek `isError`.",
+    "used_in": [
+      "references/mcp.md"
+    ]
+  },
+  {
+    "claim": "After a 503 from an MCP tool, look before creating again",
+    "page": "error-codes.md",
+    "text": "cek dulu dengan `list_transactions` sebelum membuat ulang",
+    "used_in": [
+      "references/mcp.md"
+    ]
+  },
+  {
+    "claim": "Rate limited requests wait for Retry-After",
+    "page": "error-codes.md",
+    "text": "Tunggu sesuai header `Retry-After` (detik).",
+    "used_in": [
+      "references/troubleshooting.md",
+      "references/direct-api.md"
+    ]
+  },
+  {
+    "claim": "The MCP server accepts sandbox keys only",
+    "page": "mcp-server.md",
+    "text": "MCP server baru menerima API key sandbox.",
+    "used_in": [
+      "references/mcp.md",
+      "references/choose-integration.md"
+    ]
+  },
+  {
+    "claim": "MCP: idempotency key is an argument",
+    "page": "mcp-server.md",
+    "text": "Pakai argumen `idempotency_key`, bukan header",
+    "used_in": [
+      "references/mcp.md"
+    ]
+  },
+  {
+    "claim": "MCP: no callback_url and no checkout sessions",
+    "page": "mcp-server.md",
+    "text": "Sesi checkout tidak tersedia sebagai tool.",
+    "used_in": [
+      "references/mcp.md"
+    ]
+  },
+  {
+    "claim": "MCP: advice for a customer chatbot",
+    "page": "mcp-server.md",
+    "text": "simpan `close_open_payment` untuk staf",
+    "used_in": [
+      "references/mcp.md"
+    ]
+  },
+  {
+    "claim": "One account has one callback URL",
+    "page": "plugins.md",
+    "text": "Satu akun punya satu URL callback.",
+    "used_in": [
+      "references/choose-integration.md"
+    ]
+  },
+  {
+    "claim": "The official plugins",
+    "page": "plugins.md",
+    "text": "https://github.com/cool-payment/coolpay-wp/releases/latest",
+    "used_in": [
+      "SKILL.md",
+      "references/choose-integration.md"
+    ]
+  },
+  {
+    "claim": "Library: Node.js version",
+    "page": "plugins.md",
+    "text": "Node.js 18",
+    "used_in": [
+      "SKILL.md",
+      "references/choose-integration.md"
+    ]
+  },
+  {
+    "claim": "Library: PHP version",
+    "page": "plugins.md",
+    "text": "PHP 7.4",
+    "used_in": [
+      "SKILL.md",
+      "references/choose-integration.md"
+    ]
+  },
+  {
+    "claim": "Library: Laravel version",
+    "page": "plugins.md",
+    "text": "Laravel 12",
+    "used_in": [
+      "SKILL.md",
+      "references/choose-integration.md"
+    ]
+  },
+  {
+    "claim": "Bills from the server: methods",
+    "page": "api-create-transaction.md",
+    "text": "gerai ritel",
+    "used_in": [
+      "references/direct-api.md",
+      "references/choose-integration.md"
+    ]
+  },
+  {
+    "claim": "Open VA: a live number always has a time limit",
+    "page": "open-payment.md",
+    "text": "Nomor VA live selalu punya batas waktu",
+    "used_in": [
+      "references/direct-api.md"
+    ]
+  }
+]

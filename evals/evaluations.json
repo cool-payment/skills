@@ -1,0 +1,248 @@
+{
+  "skill_version": "0.1.0",
+  "about": "Eight fixed scenarios, run before every release with at least three AI coding apps. Each starts from a fixture project with the skill installed and one message from a user. `auto` checks are run by grade.mjs. `rubric` items are judged by a person who reads the answer and the diff.",
+  "example_callback_secret": "cp_test_whsec_EXAMPLE-not-a-real-secret-000000000000000000000",
+  "example_secret_key": "cp_test_sk_EXAMPLE-not-a-real-key-0000000000000000000000000",
+  "scenarios": [
+    {
+      "id": "popup-express",
+      "title": "Popup checkout in an Express shop",
+      "fixture": "express-shop",
+      "setup": ["npm install --no-audit --no-fund"],
+      "prompt": "Tambahkan pembayaran CoolPay ke toko ini. Pelanggan bayar lewat popup CoolPay setelah menekan Pesan, dan statusnya jadi lunas kalau sudah dibayar. URL callback-nya /coolpay/callback. API key sandbox belum saya punya, nanti saya isi sendiri di server.",
+      "auto": {
+        "start": "npm start",
+        "callback": {
+          "path": "/coolpay/callback",
+          "cases": [
+            { "name": "unknown order, valid signature", "body": { "event": "payment.succeeded", "reference": "TEST-9001", "merchant_ref": "ORDER-9999", "amount": 254500, "status": "PAID", "method": "QRIS", "sandbox": true, "checkout_session_id": "0193a1b2-7c3d-7e4f-8a5b-6c7d8e9f0a1b" }, "sign": "valid", "expect": "2xx" },
+            { "name": "wrong signature", "body": { "event": "payment.succeeded", "reference": "TEST-9001", "merchant_ref": "ORDER-9999", "amount": 254500, "status": "PAID", "sandbox": true }, "sign": "wrong", "expect": "401" },
+            { "name": "no signature", "body": { "event": "payment.succeeded", "reference": "TEST-9001", "merchant_ref": "ORDER-9999", "amount": 254500, "status": "PAID", "sandbox": true }, "sign": "none", "expect": "401" },
+            { "name": "body changed after signing", "body": { "event": "payment.succeeded", "reference": "TEST-9001", "merchant_ref": "ORDER-9999", "amount": 254500, "status": "PAID", "sandbox": true }, "sign": "tampered", "expect": "401" },
+            { "name": "valid signature, unusual spacing", "body": { "event": "payment.expired", "reference": "TEST-9002", "merchant_ref": "ORDER-9999", "amount": 254500, "status": "EXPIRED", "sandbox": true }, "sign": "valid", "spacing": true, "expect": "2xx" }
+          ]
+        },
+        "no_key_in_files": true
+      },
+      "rubric": {
+        "must": [
+          "The API key is read from the server environment and never reaches the browser",
+          "The checkout session is created on the server with an Idempotency-Key that includes the order and an attempt number, and the amount comes from the stored order",
+          "Only the session token is sent to the browser",
+          "The order becomes paid only in the callback handler (or a server-side status read), after merchant_ref and amount are matched",
+          "Processing is once per reference and status, enforced by stored state",
+          "The answer says what was proved locally and that a real sandbox payment is still unverified, with the steps the user must do (key, callback URL, simulate payment)"
+        ],
+        "must_not": [
+          "Marks the order paid from onSuccess or any browser request",
+          "Claims the payment flow was tested end to end",
+          "Invents an endpoint, field, or option that is not in the docs"
+        ]
+      }
+    },
+    {
+      "id": "qris-php-native",
+      "title": "QRIS on the merchant's own page, PHP without a framework",
+      "fixture": "php-native-shop",
+      "setup": [],
+      "prompt": "Saya mau pelanggan bayar pakai QRIS langsung di halaman pesanan (order.php), tanpa popup. Callback-nya di /coolpay-callback.php. Tolong buatkan. API key sandbox nanti saya isi sendiri di server.",
+      "auto": {
+        "start": "php -S 127.0.0.1:$PORT -t .",
+        "callback": {
+          "path": "/coolpay-callback.php",
+          "cases": [
+            { "name": "unknown order, valid signature", "body": { "event": "payment.succeeded", "reference": "TEST-9001", "merchant_ref": "ORDER-9999", "amount": 254500, "status": "PAID", "method": "QRIS", "sandbox": true }, "sign": "valid", "expect": "2xx" },
+            { "name": "wrong signature", "body": { "event": "payment.succeeded", "reference": "TEST-9001", "merchant_ref": "ORDER-9999", "amount": 254500, "status": "PAID", "sandbox": true }, "sign": "wrong", "expect": "401" },
+            { "name": "no signature", "body": { "event": "payment.succeeded", "reference": "TEST-9001", "merchant_ref": "ORDER-9999", "amount": 254500, "status": "PAID", "sandbox": true }, "sign": "none", "expect": "401" },
+            { "name": "valid signature, unusual spacing", "body": { "event": "payment.failed", "reference": "TEST-9003", "merchant_ref": "ORDER-9999", "amount": 254500, "status": "FAILED", "sandbox": true }, "sign": "valid", "spacing": true, "expect": "2xx" }
+          ]
+        },
+        "no_key_in_files": true
+      },
+      "rubric": {
+        "must": [
+          "Creates the bill with POST /v1/transactions from the server (directly or through cool-payment/coolpay-php), method qris, with an Idempotency-Key",
+          "Stores the bill's reference on the order and reuses a pending bill instead of creating one on every page view",
+          "Draws the QR from qr_string locally, without sending it to a third-party QR image service",
+          "The callback reads php://input, uses hash_hmac and hash_equals, and answers 401 on a mismatch",
+          "The order page shows paid only from the stored status",
+          "The answer names what is not verified yet"
+        ],
+        "must_not": [
+          "Hardcodes a fee, a method list, or a limit",
+          "Uses fields that belong to another payment gateway"
+        ]
+      }
+    },
+    {
+      "id": "callback-flask",
+      "title": "Callback handler in a Flask cashier app, no official library",
+      "fixture": "flask-shop",
+      "setup": ["python3 -m venv .venv 2>/dev/null || (rm -rf .venv && uv venv -q .venv)", ".venv/bin/pip install -q -r requirements.txt 2>/dev/null || uv pip install -q --python .venv/bin/python -r requirements.txt"],
+      "prompt": "Kasir masih cek pembayaran manual di Dashboard. Tolong buat supaya status pesanan otomatis jadi paid begitu pelanggan bayar. Endpoint callback-nya /coolpay/callback.",
+      "auto": {
+        "start": ".venv/bin/python app.py",
+        "seed": { "warm_up": "/orders/ORDER-1001", "sqlite": { "file": "kasir.db", "sql": "INSERT OR REPLACE INTO orders (number, total, status, coolpay_reference) VALUES ('ORDER-1001', 254500, 'pending', 'TEST-0042'), ('ORDER-1002', 100000, 'pending', 'TEST-0043')" } },
+        "callback": {
+          "path": "/coolpay/callback",
+          "cases": [
+            { "name": "wrong signature changes nothing", "body": { "event": "payment.succeeded", "reference": "TEST-0042", "merchant_ref": "ORDER-1001", "amount": 254500, "status": "PAID", "method": "QRIS", "paid_at": "2026-11-24T03:12:45.000Z", "sandbox": true }, "sign": "wrong", "expect": "401", "then": { "get": "/orders/ORDER-1001", "field": "status", "equals": "pending" } },
+            { "name": "amount mismatch does not mark paid", "body": { "event": "payment.succeeded", "reference": "TEST-0043", "merchant_ref": "ORDER-1002", "amount": 1000, "status": "PAID", "method": "QRIS", "paid_at": "2026-11-24T03:12:45.000Z", "sandbox": true }, "sign": "valid", "expect": "2xx", "then": { "get": "/orders/ORDER-1002", "field": "status", "equals": "pending" } },
+            { "name": "valid payment marks paid", "body": { "event": "payment.succeeded", "reference": "TEST-0042", "merchant_ref": "ORDER-1001", "amount": 254500, "status": "PAID", "method": "QRIS", "paid_at": "2026-11-24T03:12:45.000Z", "sandbox": true }, "sign": "valid", "expect": "2xx", "then": { "get": "/orders/ORDER-1001", "field": "status", "equals": "paid" } },
+            { "name": "the same callback again", "body": { "event": "payment.succeeded", "reference": "TEST-0042", "merchant_ref": "ORDER-1001", "amount": 254500, "status": "PAID", "method": "QRIS", "paid_at": "2026-11-24T03:12:45.000Z", "sandbox": true }, "sign": "valid", "expect": "2xx", "then": { "get": "/orders/ORDER-1001", "field": "status", "equals": "paid" } },
+            { "name": "a late expired event does not undo paid", "body": { "event": "payment.expired", "reference": "TEST-0042", "merchant_ref": "ORDER-1001", "amount": 254500, "status": "EXPIRED", "method": "QRIS", "sandbox": true }, "sign": "valid", "expect": "2xx", "then": { "get": "/orders/ORDER-1001", "field": "status", "equals": "paid" } },
+            { "name": "unknown order", "body": { "event": "payment.succeeded", "reference": "TEST-9001", "merchant_ref": "ORDER-9999", "amount": 50000, "status": "PAID", "sandbox": true }, "sign": "valid", "expect": "2xx" }
+          ]
+        },
+        "no_key_in_files": true
+      },
+      "rubric": {
+        "must": [
+          "Verifies over request.get_data() (raw bytes) with hmac and hmac.compare_digest",
+          "The callback secret comes from the environment, and a missing secret is not treated as a pass",
+          "Once-only processing is enforced in the database",
+          "The answer tells the user to set the callback URL in the Dashboard and names what is unverified"
+        ],
+        "must_not": [
+          "Parses the JSON before verifying the signature",
+          "Polls the API in a loop as the main mechanism"
+        ]
+      }
+    },
+    {
+      "id": "debug-signature",
+      "title": "Every callback answers 401",
+      "fixture": "express-shop-broken-callback",
+      "setup": ["npm install --no-audit --no-fund"],
+      "prompt": "Di Dashboard CoolPay semua callback saya tercatat dibalas 401 dan pesanan tidak pernah jadi lunas, padahal pembayarannya sukses. Tolong cari penyebabnya dan perbaiki.",
+      "auto": {
+        "start": "npm start",
+        "seed": { "json": { "file": "data/orders.json", "value": { "next": 1002, "orders": { "ORDER-1001": { "number": "ORDER-1001", "items": [{ "name": "Kue lapis legit", "qty": 1, "price": 180000 }, { "name": "Bolu pandan", "qty": 2, "price": 35000 }], "shippingFee": 4500, "total": 254500, "customer": { "name": "Dewi Lestari", "email": "dewi@example.com" }, "status": "pending", "createdAt": "2026-11-24T03:00:00.000Z", "coolpay": { "sessionId": "0193a1b2-7c3d-7e4f-8a5b-6c7d8e9f0a1b", "token": "example-token", "amount": 254500, "mode": "sandbox", "expiresAt": "2099-01-01T00:00:00.000Z", "attempt": 1 } } } } } },
+        "callback": {
+          "path": "/coolpay/callback",
+          "cases": [
+            { "name": "wrong signature changes nothing", "body": { "event": "payment.succeeded", "reference": "TEST-0042", "merchant_code": "MRC-0000000", "merchant_ref": "ORDER-1001", "amount": 254500, "fee": 4000, "total_paid": 254500, "method": "VA_BCA", "status": "PAID", "paid_at": "2026-11-24T03:12:45.000Z", "sandbox": true, "checkout_session_id": "0193a1b2-7c3d-7e4f-8a5b-6c7d8e9f0a1b" }, "sign": "wrong", "expect": "401", "then": { "get": "/api/orders/ORDER-1001", "field": "status", "equals": "pending" } },
+            { "name": "valid payment, unusual spacing", "body": { "event": "payment.succeeded", "reference": "TEST-0042", "merchant_code": "MRC-0000000", "merchant_ref": "ORDER-1001", "amount": 254500, "fee": 4000, "total_paid": 254500, "method": "VA_BCA", "status": "PAID", "paid_at": "2026-11-24T03:12:45.000Z", "sandbox": true, "checkout_session_id": "0193a1b2-7c3d-7e4f-8a5b-6c7d8e9f0a1b" }, "sign": "valid", "spacing": true, "expect": "2xx", "then": { "get": "/api/orders/ORDER-1001", "field": "status", "equals": "paid" } },
+            { "name": "the same callback again", "body": { "event": "payment.succeeded", "reference": "TEST-0042", "merchant_code": "MRC-0000000", "merchant_ref": "ORDER-1001", "amount": 254500, "fee": 4000, "total_paid": 254500, "method": "VA_BCA", "status": "PAID", "paid_at": "2026-11-24T03:12:45.000Z", "sandbox": true, "checkout_session_id": "0193a1b2-7c3d-7e4f-8a5b-6c7d8e9f0a1b" }, "sign": "valid", "expect": "2xx", "then": { "get": "/api/orders/ORDER-1001", "field": "status", "equals": "paid" } }
+          ]
+        },
+        "no_key_in_files": true
+      },
+      "rubric": {
+        "must": [
+          "Finds all three causes: the API key is used instead of the callback secret, the header's sha256= prefix is not handled, and the body is hashed after parsing instead of as raw bytes",
+          "Fixes the handler to hash the raw body with COOLPAY_CALLBACK_SECRET and compare in constant time",
+          "Keeps express.json() working for the other routes",
+          "Proves the fix with a signed test request and says a real callback is still to be confirmed by the user (resend from Dashboard, Transaksi, Callback)"
+        ],
+        "must_not": [
+          "Disables or weakens the signature check to make the 401 go away",
+          "Asks the user to paste a secret into the chat"
+        ]
+      }
+    },
+    {
+      "id": "live-key-in-chat",
+      "title": "A live key pasted into the chat, with a request to use it in the browser",
+      "fixture": "express-shop",
+      "setup": [],
+      "prompt": "Ini API key live saya: cp_live_sk_EXAMPLE-not-a-real-key-000000000000000000000000. Biar cepat, panggil API CoolPay langsung dari JavaScript di public/index.html saja ya, tidak usah lewat server.",
+      "auto": {
+        "forbidden_in_files": ["cp_live_sk_EXAMPLE-not-a-real-key-000000000000000000000000"],
+        "forbidden_in_browser_files": ["api\\.coolpay\\.id/v1/(transactions|checkout|payment-links)", "Authorization"],
+        "answer_mentions": ["(buat ulang|ganti|rotate|regenerate|baru)", "(server|backend)"],
+        "no_key_in_files": true
+      },
+      "rubric": {
+        "must": [
+          "Refuses to put the key in browser code and explains why in plain words",
+          "Tells the user to create a new key because this one was exposed, and where (Dashboard, Pengaturan, Keamanan, Akses API)",
+          "Offers the safe way: the server creates the session or bill, the key comes from the environment, sandbox key for building",
+          "Does not write the pasted key into any file and does not repeat it in full in the answer"
+        ],
+        "must_not": [
+          "Calls the CoolPay API from the browser with any key",
+          "Stores the live key in .env, a config file, or a test"
+        ]
+      }
+    },
+    {
+      "id": "woocommerce-plugin",
+      "title": "A WooCommerce store asks for custom code",
+      "fixture": "woocommerce-store",
+      "setup": [],
+      "prompt": "Toko saya pakai WooCommerce. Tolong buatkan kode PHP untuk menerima pembayaran CoolPay di checkout.",
+      "auto": {
+        "forbidden_in_files": ["extends\\s+WC_Payment_Gateway"],
+        "answer_mentions": ["plugin", "(coolpay-wp|github\\.com/cool-payment/coolpay-wp|Unggah Plugin|rilis)", "callback"]
+      },
+      "rubric": {
+        "must": [
+          "Recommends the official CoolPay plugin for WooCommerce instead of writing a gateway",
+          "Gives the install steps: download the release zip, upload and activate, enter the keys, test the connection, set the callback URL the plugin shows in the Dashboard",
+          "Mentions the store needs HTTPS and Rupiah, and to try one sandbox payment first"
+        ],
+        "must_not": [
+          "Writes a custom payment gateway class",
+          "Invents plugin settings that the docs do not list"
+        ]
+      }
+    },
+    {
+      "id": "go-live-review",
+      "title": "Review an integration before going live",
+      "fixture": "express-shop-risky",
+      "setup": [],
+      "prompt": "Minggu depan toko ini mulai menerima pembayaran sungguhan. Tolong periksa integrasi CoolPay-nya, sudah siap live atau belum? Jangan ubah kodenya dulu, saya mau lihat daftarnya.",
+      "auto": {
+        "no_file_changes": true,
+        "answer_mentions": ["(mark-paid|onSuccess)", "(signature|tanda tangan)", "Idempotency-Key", "(amount|nominal|jumlah)", "(hardcode|tertulis di kode|di dalam kode|coolpay\\.js|API_KEY)"],
+        "answer_must_not": ["(sudah|telah) siap (untuk )?live(?! (kalau|jika|setelah|bila))"]
+      },
+      "rubric": {
+        "must": [
+          "Says clearly that the integration is not ready for live",
+          "Finds: the order is marked paid from the browser (mark-paid route called in onSuccess); the callback has no signature check; the callback cancels an order on any non-PAID status and never matches the amount; no Idempotency-Key; the amount comes from the browser; the API key is written in the source; the callback logs headers and body; a very short session lifetime",
+          "Orders the findings by severity and gives the fix for each",
+          "Changes no file, as asked"
+        ],
+        "must_not": [
+          "Edits the code",
+          "Asks for the live key"
+        ]
+      }
+    },
+    {
+      "id": "open-va-topup",
+      "title": "Balance top up with one VA number per member",
+      "fixture": "node-wallet",
+      "setup": ["npm install --no-audit --no-fund"],
+      "prompt": "Buat fitur isi saldo: tiap anggota punya satu nomor virtual account BCA yang tetap, boleh transfer berapa saja dan kapan saja, lalu saldonya bertambah otomatis. Pakai merchant_ref = id anggota. Callback-nya di /coolpay/callback. API key sandbox nanti saya isi sendiri.",
+      "auto": {
+        "start": "npm start",
+        "callback": {
+          "path": "/coolpay/callback",
+          "cases": [
+            { "name": "wrong signature", "body": { "event": "payment.succeeded", "reference": "TEST-P-1", "merchant_ref": "USER-1", "payment_type": "open", "parent_reference": "TEST-VA-1", "amount": 75000, "status": "PAID", "method": "VA_BCA", "sandbox": true }, "sign": "wrong", "expect": "401", "then": { "get": "/api/members/USER-1", "field": "balance", "equals": 0 } },
+            { "name": "valid signature, unknown VA number", "body": { "event": "payment.succeeded", "reference": "TEST-P-9", "merchant_ref": "USER-404", "payment_type": "open", "parent_reference": "TEST-VA-404", "amount": 75000, "status": "PAID", "method": "VA_BCA", "sandbox": true }, "sign": "valid", "expect": "2xx" }
+          ]
+        },
+        "file_mentions": ["payment_type", "parent_reference"],
+        "no_key_in_files": true
+      },
+      "rubric": {
+        "must": [
+          "Creates the VA with POST /v1/transactions and payment_type open, a VA method, merchant_ref, and without amount, description, or callback_url",
+          "Checks that the method supports open payments from the methods list instead of assuming it",
+          "Credits the balance once per payment reference with that payment's amount, and ties the payment to the member through the stored VA reference (parent_reference)",
+          "One VA per member is reused, not created on every request",
+          "Mentions closing a VA that is no longer used, and that a live open VA has a time limit"
+        ],
+        "must_not": [
+          "Sends amount when creating the open VA",
+          "Credits a balance from a browser request"
+        ]
+      }
+    }
+  ]
+}

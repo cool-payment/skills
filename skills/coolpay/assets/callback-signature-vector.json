@@ -1,0 +1,42 @@
+{
+  "about": "Fixed test data for a CoolPay callback handler. The secret is a made-up example, not a credential. Send each body byte for byte (no added newline) with its signature in the X-CoolPay-Signature header.",
+  "header": "X-CoolPay-Signature",
+  "event_header": {
+    "name": "X-CoolPay-Event",
+    "value": "payment.succeeded"
+  },
+  "secret": "cp_test_whsec_EXAMPLE-not-a-real-secret-000000000000000000000",
+  "algorithm": "sha256= followed by the lowercase hex HMAC SHA-256 of the raw body bytes, keyed with the whole secret string",
+  "cases": [
+    {
+      "name": "valid",
+      "expect": "2xx, and the order ORDER-1001 with amount 254500 becomes paid once",
+      "body": "{\"event\":\"payment.succeeded\",\"reference\":\"TEST-0042\",\"merchant_code\":\"MRC-0000000\",\"merchant_ref\":\"ORDER-1001\",\"amount\":254500,\"fee\":4000,\"total_paid\":254500,\"method\":\"VA_BCA\",\"status\":\"PAID\",\"paid_at\":\"2026-11-24T03:12:45.000Z\",\"sandbox\":true,\"checkout_session_id\":\"0193a1b2-7c3d-7e4f-8a5b-6c7d8e9f0a1b\"}",
+      "signature": "sha256=a863086e1ea2d298fcbae86c3772cde66d902cc486dd97b0219990c9893e36da"
+    },
+    {
+      "name": "valid_other_spacing",
+      "expect": "2xx. Same data with different whitespace. A handler that parses the JSON and serialises it again before hashing fails here",
+      "body": "{ \"event\": \"payment.succeeded\", \"reference\": \"TEST-0042\", \"merchant_code\": \"MRC-0000000\", \"merchant_ref\": \"ORDER-1001\", \"amount\": 254500, \"fee\": 4000, \"total_paid\": 254500, \"method\": \"VA_BCA\", \"status\": \"PAID\", \"paid_at\": \"2026-11-24T03:12:45.000Z\", \"sandbox\": true, \"checkout_session_id\": \"0193a1b2-7c3d-7e4f-8a5b-6c7d8e9f0a1b\" }",
+      "signature": "sha256=0c40662051a8f9550737feab79b7f02e317453cc9713fd74f05638dd41ada405"
+    },
+    {
+      "name": "wrong_signature",
+      "expect": "401, nothing changes",
+      "body": "{\"event\":\"payment.succeeded\",\"reference\":\"TEST-0042\",\"merchant_code\":\"MRC-0000000\",\"merchant_ref\":\"ORDER-1001\",\"amount\":254500,\"fee\":4000,\"total_paid\":254500,\"method\":\"VA_BCA\",\"status\":\"PAID\",\"paid_at\":\"2026-11-24T03:12:45.000Z\",\"sandbox\":true,\"checkout_session_id\":\"0193a1b2-7c3d-7e4f-8a5b-6c7d8e9f0a1b\"}",
+      "signature": "sha256=a863086e1ea2d298fcbae86c3772cde66d902cc486dd97b0219990c9893e36d0"
+    },
+    {
+      "name": "changed_body",
+      "expect": "401, nothing changes. The amount was changed after signing",
+      "body": "{\"event\":\"payment.succeeded\",\"reference\":\"TEST-0042\",\"merchant_code\":\"MRC-0000000\",\"merchant_ref\":\"ORDER-1001\",\"amount\":1,\"fee\":4000,\"total_paid\":254500,\"method\":\"VA_BCA\",\"status\":\"PAID\",\"paid_at\":\"2026-11-24T03:12:45.000Z\",\"sandbox\":true,\"checkout_session_id\":\"0193a1b2-7c3d-7e4f-8a5b-6c7d8e9f0a1b\"}",
+      "signature": "sha256=a863086e1ea2d298fcbae86c3772cde66d902cc486dd97b0219990c9893e36da"
+    },
+    {
+      "name": "missing_signature",
+      "expect": "401, nothing changes",
+      "body": "{\"event\":\"payment.succeeded\",\"reference\":\"TEST-0042\",\"merchant_code\":\"MRC-0000000\",\"merchant_ref\":\"ORDER-1001\",\"amount\":254500,\"fee\":4000,\"total_paid\":254500,\"method\":\"VA_BCA\",\"status\":\"PAID\",\"paid_at\":\"2026-11-24T03:12:45.000Z\",\"sandbox\":true,\"checkout_session_id\":\"0193a1b2-7c3d-7e4f-8a5b-6c7d8e9f0a1b\"}",
+      "signature": null
+    }
+  ]
+}

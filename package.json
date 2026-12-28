@@ -1,0 +1,17 @@
+{
+  "name": "coolpay-skills",
+  "private": true,
+  "description": "The CoolPay skill for AI coding assistants. This file only holds the maintainer commands.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "docs:sync": "node scripts/sync-docs.mjs",
+    "docs:check": "node scripts/sync-docs.mjs --check",
+    "pack": "node scripts/pack.mjs",
+    "site:check": "node scripts/pack.mjs --check-site"
+  }
+}

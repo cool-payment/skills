@@ -1,0 +1,35 @@
+{
+  "name": "coolpay",
+  "description": "Build, debug, and review CoolPay payment integrations, and connect Claude to a CoolPay sandbox account.",
+  "version": "0.1.0",
+  "author": {
+    "name": "CoolPay",
+    "url": "https://coolpay.id"
+  },
+  "homepage": "https://coolpay.id/docs/ai-coding",
+  "privacyPolicyUrl": "https://coolpay.id/privacy",
+  "repository": "https://github.com/cool-payment/skills",
+  "license": "MIT",
+  "keywords": [
+    "coolpay",
+    "payments",
+    "payment-gateway",
+    "qris",
+    "virtual-account",
+    "indonesia"
+  ],
+  "network": {
+    "hosts": [
+      "api.coolpay.id",
+      "coolpay.id"
+    ]
+  },
+  "userConfig": {
+    "sandbox_api_key": {
+      "type": "string",
+      "title": "CoolPay sandbox API key",
+      "description": "Starts with cp_test_sk_. Copy it from Dashboard, Integrasi, Sandbox. Only a sandbox key works here. Leave it empty to use the skill without the sandbox connection.",
+      "sensitive": true
+    }
+  }
+}

@@ -1,0 +1,45 @@
+# CoolPay
+
+> CoolPay adalah payment gateway untuk UMKM Indonesia dari PT Hobicode Teknologi Indonesia. Berkas ini adalah daftar isi dokumentasi developer dalam Markdown, untuk asisten AI dan agen coding.
+
+Sebelum menulis kode:
+
+- Base URL API: `https://api.coolpay.id`. Sandbox dan live memakai alamat yang sama. Modenya ditentukan API key: `cp_test_sk_` untuk sandbox, `cp_live_sk_` untuk live.
+- API key hanya dipakai di server, dikirim sebagai `Authorization: Bearer <API key>`. Jangan taruh di browser, aplikasi mobile, atau repositori.
+- Pesanan dianggap lunas setelah callback terverifikasi (header `X-CoolPay-Signature`), bukan dari tampilan di browser.
+- Kontrak API (OpenAPI 3.1): https://api.coolpay.id/v1/openapi.json
+- Skill untuk asisten AI coding: https://github.com/cool-payment/skills
+
+## Pengenalan
+
+- [Quickstart](https://coolpay.id/docs/quickstart.md): Pilih lewat API atau popup, lalu coba pembayaran pertama di sandbox.
+- [Notifikasi (callback)](https://coolpay.id/docs/callback.md): Terima kabar dari CoolPay di server Anda setiap status pembayaran berubah.
+
+## API Payment
+
+- [Buat tagihan](https://coolpay.id/docs/api-create-transaction.md): Buat tagihan QRIS, virtual account (VA), atau gerai ritel dari server, lalu tampilkan cara bayarnya di halaman Anda.
+- [Cek status tagihan](https://coolpay.id/docs/api-transaction-detail.md): Cek status, nominal, dan biaya satu tagihan.
+- [Riwayat transaksi](https://coolpay.id/docs/api-transaction-list.md): Cari transaksi berdasarkan status, metode, nomor pesanan, atau tanggal.
+- [VA nominal bebas](https://coolpay.id/docs/open-payment.md): Satu nomor VA yang bisa dibayar berkali-kali dengan nominal pilihan pelanggan.
+- [Tutup VA nominal bebas](https://coolpay.id/docs/api-close-transaction.md): Tutup nomor VA yang sudah tidak dipakai.
+- [Metode pembayaran](https://coolpay.id/docs/api-payment-methods.md): Lihat metode yang aktif di akun Anda, lengkap dengan biaya dan batas nominalnya.
+- [Hitung biaya](https://coolpay.id/docs/api-fee-calculator.md): Lihat biaya dan dana yang Anda terima untuk satu nominal.
+
+## Popup Payment
+
+- [Pasang popup](https://coolpay.id/docs/popup.md): Buka popup CoolPay di website Anda.
+- [Buat sesi bayar](https://coolpay.id/docs/api-checkout-session.md): Buat sesi dari server untuk membuka popup atau halaman bayar CoolPay.
+- [Cek status sesi bayar](https://coolpay.id/docs/api-checkout-session-status.md): Cek apakah pelanggan sudah membayar.
+
+## Lainnya
+
+- [Link pembayaran](https://coolpay.id/docs/payment-link.md): Buat link dengan nominal tetap, lalu cek status dan jumlah pembayarannya dengan ID link.
+- [Coding dengan AI](https://coolpay.id/docs/ai-coding.md): Beri asisten AI coding panduan resmi CoolPay: skill, llms.txt, dan dokumentasi versi Markdown.
+- [Asisten AI (MCP)](https://coolpay.id/docs/mcp-server.md): Minta asisten AI membuat link, membuat tagihan, dan mengecek transaksi CoolPay.
+- [Plugin dan library](https://coolpay.id/docs/plugins.md): Pasang plugin toko online, atau library untuk PHP, Laravel, dan Node.js.
+- [Kode error](https://coolpay.id/docs/error-codes.md): Cek arti errorCode dan tindakan yang sesuai untuk setiap response error.
+
+## Optional
+
+- [Biaya](https://coolpay.id/pricing): Tarif tiap metode pembayaran.
+- [Semua halaman dalam satu berkas](https://coolpay.id/llms-full.txt)

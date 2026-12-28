@@ -1,0 +1,14 @@
+{
+  "name": "coolpay",
+  "description": "Official CoolPay plugin for AI coding assistants.",
+  "owner": { "name": "CoolPay", "url": "https://coolpay.id" },
+  "plugins": [
+    {
+      "name": "coolpay",
+      "source": "./",
+      "description": "The CoolPay skill and the CoolPay sandbox MCP server in one install.",
+      "category": "payments",
+      "tags": ["coolpay", "payments", "qris", "virtual-account", "indonesia"]
+    }
+  ]
+}

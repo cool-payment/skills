@@ -1,0 +1,47 @@
+name: Drift watch
+
+# Every Monday: is the skill still in line with the docs and the API contract the site serves, and does the site's
+# skill catalogue still point at this version?
+on:
+  schedule:
+    - cron: '17 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Compare with coolpay.id
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Compare the bundled docs, the pinned contract and the site catalogue with the live ones
+        id: check
+        run: |
+          set +e
+          node scripts/sync-docs.mjs --check > drift.txt 2>&1
+          docs=$?
+          node scripts/pack.mjs --check-site >> drift.txt 2>&1
+          site=$?
+          echo "status=$((docs + site))" >> "$GITHUB_OUTPUT"
+          cat drift.txt
+      - name: Open or update the issue
+        if: steps.check.outputs.status != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="The skill and coolpay.id are out of step"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file drift.txt
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file drift.txt
+          fi
+      - name: Fail the run so the badge shows it
+        if: steps.check.outputs.status != '0'
+        run: exit 1

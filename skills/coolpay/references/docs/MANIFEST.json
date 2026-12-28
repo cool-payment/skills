@@ -1,0 +1,43 @@
+{
+  "source": "https://coolpay.id/llms.txt",
+  "copied_on": "2026-12-28",
+  "files": {
+    "llms.txt": "3f2be893f52cdccb96472a03f7706a41a554c4391efab7cc6642d04c85e25bb4",
+    "quickstart.md": "b1864da91bc3f5e6ea9e109dd20987232546ec348a84afc004a2a1ad3698700f",
+    "callback.md": "f5013c4c75d06ecc600660444b90626662c60248e26745d547e80b5c742b6e99",
+    "api-create-transaction.md": "3aca1be1b9803ff7891a277c2ef8e38fb580ad7d320a5fe146758ec9c9ab5a83",
+    "api-transaction-detail.md": "af570e17273e7dc66e0be66064f6189209f036f84c47b12c15cc11992581883c",
+    "api-transaction-list.md": "42b112542da68e242cf0c07a519e727ef2540cb96ee51b4861cc452393071fe2",
+    "open-payment.md": "9fee4afcee61f56542e31e0c99ae01c82960c622fe0c747cbe1623fb11995398",
+    "api-close-transaction.md": "000b966c7ef450616de1ecc6021c2d0367ee3fd8e59119233bd01b30eaaa32f9",
+    "api-payment-methods.md": "91738882a1c61f528a41a2c23f3bc4eda7d0bfe97006bd18cfa58157a0c1d098",
+    "api-fee-calculator.md": "245d18b710408f9dc31ae417548295332910347c7342b22a74072a7908885b4a",
+    "popup.md": "b59f122db6b3afa66a3dddfe9f0fe872af3f2aace17de5998c30eef6f7e63ea6",
+    "api-checkout-session.md": "ed216e5df8bdf54306768e751bca342c653d554933619c3cde15a41886d1970c",
+    "api-checkout-session-status.md": "ba1d1979e5cb058ccee48f4e3148532dbb5a143bbcc55d337d90902fadf6a9c6",
+    "payment-link.md": "e5576bf066ede58ae80b5a8b3c0c209b80e77a513b385cf182dd3be4dc8ba9aa",
+    "ai-coding.md": "90b1c79c23f3f35a99defe5316499c493d78b0426d8899d93926a69ee59cea65",
+    "mcp-server.md": "bc62b509c633763fa67d32be57369753078788d11c3bbec39c1497c3e7a35b92",
+    "plugins.md": "528a721fb8fb245de4e6354bd9b0abb753c3b7f8a7088fe24db13f8811395ef9",
+    "error-codes.md": "0e29575450f6e7b1f561b7b49f038fe3bdad9afbfb8aab8f49f2a43d8ff547c2"
+  },
+  "contract": {
+    "url": "https://api.coolpay.id/v1/openapi.json",
+    "openapi": "3.1.0",
+    "version": "1.0.0",
+    "sha256": "33239f8289ab7398e11a6e3a6e9e891241370f611c8602d4a19b7fef72d68b1f",
+    "operations": [
+      "GET /v1/checkout/sessions/{id}",
+      "GET /v1/openapi.json",
+      "GET /v1/payment-links/{id}",
+      "GET /v1/payment-methods",
+      "GET /v1/payment-methods/fees",
+      "GET /v1/transactions",
+      "GET /v1/transactions/{reference}",
+      "POST /v1/checkout/sessions",
+      "POST /v1/payment-links",
+      "POST /v1/transactions",
+      "POST /v1/transactions/{reference}/close"
+    ]
+  }
+}

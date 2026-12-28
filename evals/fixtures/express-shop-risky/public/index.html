@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toko Kue</title>
+<h1>Toko Kue</h1>
+<p>Kue lapis legit Rp 180.000 dan dua bolu pandan Rp 35.000. Ongkos kirim Rp 4.500.</p>
+<button id="pesan">Pesan</button>
+<p id="status"></p>
+<script src="https://coolpay.id/v1/coolpay.js"></script>
+<script>
+  document.getElementById('pesan').addEventListener('click', async () => {
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Dewi Lestari', email: 'dewi@example.com', items: [{ id: 'lapis-legit', qty: 1 }, { id: 'bolu-pandan', qty: 2 }] }),
+    })
+    const order = await res.json()
+    const status = document.getElementById('status')
+    const checkout = await fetch(`/api/orders/${order.number}/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: order.total }),
+    })
+    const { token } = await checkout.json()
+    CoolPay.pay(token, {
+      onSuccess: async () => {
+        await fetch(`/api/orders/${order.number}/mark-paid`, { method: 'POST' })
+        status.textContent = `Pesanan ${order.number} lunas. Terima kasih!`
+      },
+      onError: () => { status.textContent = 'Pembayaran gagal.' },
+    })
+  })
+</script>
